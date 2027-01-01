@@ -1,0 +1,12 @@
+partdown 3
+part "Balkon camı (örnek kesit)" {
+  material "Glass" (density: 2500 kg/m3)
+  color "#a9d3cf"
+  bought
+  // rough: the real thickness is not known
+  param glass_t = 8 mm in 4..24 mm "Cam kalınlığı"
+  param hole_d = 175 mm in 165..185 mm "Cam deliği çapı"
+  sketch plan on xy { outline = rect(300 mm, 300 mm) - circle(d: hole_d) }
+  pane = extrude(plan, glass_t)
+  frame room_face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

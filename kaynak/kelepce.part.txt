@@ -1,0 +1,15 @@
+partdown 3
+part "Hortum kelepçesi" {
+  material "304 stainless"
+  color "#b9bcc0"
+  bought
+  use adapter = part("klima_adaptoru.part")
+  let r = adapter.collar_d / 2 + adapter.foam + adapter.finger
+  sketch plan on xy { outline = circle(r: r + 0.8 mm) - circle(r: r) }
+  band = extrude(plan, 9 mm)
+  sketch box_plan on xy(-1 mm) { box = rect(8 mm, 20 mm, center: [r + 4.6 mm, 0], corner: 1 mm) }
+  box = extrude(box_plan, 11 mm)
+  sketch screw_plan on xz(-16 mm) { screw = circle(d: 7 mm, center: [r + 4.9 mm, 4.5 mm]) }
+  screw = extrude(screw_plan, 32 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

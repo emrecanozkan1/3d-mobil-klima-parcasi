@@ -1,0 +1,49 @@
+partdown 3
+part "Cam dış ızgarası" {
+  use room = part("oda_flansi.part")
+  material "ASA" (density: 1070 kg/m3)
+  color "#e9e6df"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  param slip = 0.5 mm in 0.3..1 mm "İç içe geçme boşluğu"
+  param tube_wall = 2.5 mm in 2..3 mm "Boru et kalınlığı"
+  param tube_length = 34 mm in 25..40 mm "Boru boyu"
+  param bar = 2.4 mm in 2..4 mm "Izgara çubuğu"
+  param flange_t = 7 mm in 5..10 mm "Flanş kalınlığı"
+
+  let outer = room.hose_d / 2 - room.wall - slip
+  let inner = outer - tube_wall
+
+  // The plate that covers the glass from outside
+  sketch plate_plan on xy { outline = circle(d: room.flange_d) - circle(r: inner) }
+  plate = extrude(plate_plan, flange_t)
+
+  // The tube carries hot air past the glass edge, into the room flange
+  sketch tube_plan on plate.top { outline = circle(r: outer) - circle(r: inner) }
+  tube = extrude(tube_plan, tube_length)
+
+  // An open grille: keeps birds out, and blocks little air
+  sketch grille_plan on xy {
+    big = circle(r: inner * 0.76 + bar / 2) - circle(r: inner * 0.76 - bar / 2)
+    mid = circle(r: inner * 0.51 + bar / 2) - circle(r: inner * 0.51 - bar / 2)
+    small = circle(r: inner * 0.26 + bar / 2) - circle(r: inner * 0.26 - bar / 2)
+    spokes = spin(rect(inner * 0.74 + 1 mm, bar, center: [inner * 0.63 + 0.5 mm, 0]), count: 6)
+  }
+  grille = extrude(grille_plan, flange_t)
+
+  bolt_holes = hole(plate.bottom, at: ring(center: [0, 0], d: room.bolt_circle, count: 6, start: 30 deg), d: 4.5 mm)
+
+  // Hex pockets hold the bolt heads, so all tightening is done from indoors
+  sketch hex_plan on plate.bottom { hexes = repeat(ngon(6, across: 7.4 mm), at: ring(center: [0, 0], d: room.bolt_circle, count: 6, start: 30 deg)) }
+  hex_pockets = cut(hex_plan, depth: 3.2 mm)
+
+  // Bevels the bed edge, and sheds water
+  outer_bevel = chamfer(edges(near: [room.flange_d / 2, 0, 0]), 2 mm)
+  // Leads the tube into the room flange
+  lead_in = chamfer(edges(near: [outer, 0, flange_t + tube_length]), 1 mm)
+
+  frame outside = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame head_seats = spin(place(origin: [room.bolt_circle / 2 * cos(30 deg), room.bolt_circle / 2 * sin(30 deg), 3.2 mm], z: [0, 0, 1], x: [1, 0, 0]), count: 6, about: z)
+}

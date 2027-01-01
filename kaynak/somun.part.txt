@@ -1,0 +1,11 @@
+partdown 3
+part "M4 somun ve pul" {
+  material "304 stainless"
+  color "#b9bcc0"
+  bought
+  sketch washer_plan on xy { ring = circle(d: 9 mm) - circle(d: 4.1 mm) }
+  washer = extrude(washer_plan, 0.8 mm)
+  sketch nut_plan on xy(0.8 mm) { hex = ngon(6, across: 7 mm) - circle(d: 4.1 mm) }
+  nut = extrude(nut_plan, 3.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

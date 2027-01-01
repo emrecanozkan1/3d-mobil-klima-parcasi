@@ -1,0 +1,51 @@
+partdown 3
+part "Klima tarafı adaptörü" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#e9e6df"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: 153 comes from three photos plus the owner's own 15 cm measurement
+  param collar_d = 153 mm in 145..165 mm "Klima ağzı dış çapı"
+  param foam = 3 mm in 2..4 mm "Sünger bant payı (sıkışmış)"
+  param grip = 24 mm in 18..30 mm "Ağza geçen boy"
+  // rough: the hose has not been measured; 150 is the nominal size
+  param hose_d = 150 mm in 120..156 mm "Hortum iç çapı (en büyük)"
+  param taper = 8 mm in 4..12 mm "Hortum konikliği"
+  param spigot = 50 mm in 40..70 mm "Hortum geçme boyu"
+  param wall = 3 mm in 2.4..4 mm "Et kalınlığı"
+  param finger = 2.4 mm in 2..3 mm "Kelepçe dili kalınlığı"
+
+  let bore = collar_d / 2 + foam
+  let skirt = bore + finger
+  let root = hose_d / 2
+  let tip = root - taper / 2
+  let z1 = grip + 4 mm
+  let z2 = z1 + skirt - root
+  let z3 = z2 + spigot
+
+  // One turned wall: a skirt over the collar, a flat seat, and a cone for the hose
+  sketch section on xz {
+    outline = polygon([[bore, 0], [skirt, 0], [skirt, z1], [root, z2], [tip, z3], [tip - wall, z3], [root - wall, z2], [root - wall, grip], [bore, grip]])
+  }
+  body = revolve(section, axis: y)
+
+  // Low rounded rings keep the hose from walking off
+  sketch ring_plan on xz {
+    low = circle(r: 1.6 mm, center: [root - taper / 2 * 0.24 - 0.7 mm, z2 + spigot * 0.24])
+    middle = circle(r: 1.6 mm, center: [root - taper / 2 * 0.56 - 0.7 mm, z2 + spigot * 0.56])
+    high = circle(r: 1.6 mm, center: [root - taper / 2 * 0.88 - 0.7 mm, z2 + spigot * 0.88])
+  }
+  hose_rings = revolve(ring_plan, axis: y)
+
+  // A bead at the open edge keeps the clamp on the skirt
+  sketch bead_plan on xz { bead = circle(r: 1.4 mm, center: [skirt - 0.2 mm, 1.4 mm]) }
+  clamp_bead = revolve(bead_plan, axis: y)
+
+  // Slits let the clamp squeeze the skirt onto the foam
+  sketch slit_plan on xy(grip - 5 mm) { slits = spin(rect(12 mm, 3 mm, center: [skirt, 0]), count: 12, step: 30 deg) }
+  slits = cut(slit_plan, depth: grip)
+  frame seat = place(origin: [0, 0, grip], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

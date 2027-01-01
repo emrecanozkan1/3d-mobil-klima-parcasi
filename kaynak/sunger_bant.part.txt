@@ -1,0 +1,13 @@
+partdown 3
+part "Sünger bant" {
+  material "EPDM foam" (density: 120 kg/m3)
+  color "#4b4f55"
+  bought
+  use adapter = part("klima_adaptoru.part")
+  let out_r = adapter.collar_d / 2 + adapter.foam
+  sketch plan on xy(1 mm) { outline = circle(r: out_r) - circle(r: adapter.collar_d / 2) }
+  band = extrude(plan, adapter.grip - 3 mm)
+  sketch seal_plan on xy(adapter.grip - 2 mm) { outline = circle(r: out_r) - circle(r: adapter.hose_d / 2 - adapter.wall) }
+  seat_seal = extrude(seal_plan, 2 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

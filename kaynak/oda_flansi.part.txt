@@ -1,0 +1,48 @@
+partdown 3
+part "Cam iç flanşı" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#e9e6df"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: the hose has not been measured; 150 is the nominal size
+  param hose_d = 150 mm in 120..156 mm "Hortum iç çapı (en büyük)"
+  param taper = 8 mm in 4..12 mm "Hortum konikliği"
+  param spigot = 50 mm in 40..70 mm "Hortum geçme boyu"
+  param wall = 3 mm in 2.4..4 mm "Et kalınlığı"
+  param flange_d = 215 mm in 200..240 mm "Flanş çapı"
+  param flange_t = 7 mm in 5..10 mm "Flanş kalınlığı"
+  param straight = 37 mm in 30..45 mm "Düz boru boyu"
+  param bolt_circle = 164 mm in 150..180 mm "Cıvata dairesi"
+
+  let root = hose_d / 2
+  let tip = root - taper / 2
+  let bore = root - wall
+  let z3 = straight + spigot
+
+  // Flange against the glass, a straight socket for the outer tube, then the hose cone
+  sketch section on xz {
+    outline = polygon([[bore, 0], [flange_d / 2, 0], [flange_d / 2, flange_t], [root, flange_t], [root, straight], [tip, z3], [tip - wall, z3], [bore, straight]])
+  }
+  body = revolve(section, axis: y)
+
+  // Low rounded rings keep the hose from walking off
+  sketch ring_plan on xz {
+    low = circle(r: 1.6 mm, center: [root - taper / 2 * 0.24 - 0.7 mm, straight + spigot * 0.24])
+    middle = circle(r: 1.6 mm, center: [root - taper / 2 * 0.56 - 0.7 mm, straight + spigot * 0.56])
+    high = circle(r: 1.6 mm, center: [root - taper / 2 * 0.88 - 0.7 mm, straight + spigot * 0.88])
+  }
+  hose_rings = revolve(ring_plan, axis: y)
+
+  // Bolts pass inside the one hole in the glass
+  bolt_holes = hole(body.bottom, at: ring(center: [0, 0], d: bolt_circle, count: 6, start: 30 deg), d: 4.5 mm)
+
+  // A soft edge where hands touch
+  soft_edge = fillet(edges(near: [flange_d / 2, 0, flange_t]), 3 mm)
+  // Stiffens the pipe's root and leaves room for the washers
+  root_fillet = fillet(edges(near: [root, 0, flange_t]), 2 mm)
+
+  frame glass_face = place(body.bottom, at: [0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame nut_seats = spin(place(origin: [bolt_circle / 2 * cos(30 deg), bolt_circle / 2 * sin(30 deg), flange_t], z: [0, 0, 1], x: [1, 0, 0]), count: 6, about: z)
+}

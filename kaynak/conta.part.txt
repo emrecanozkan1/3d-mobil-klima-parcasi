@@ -1,0 +1,9 @@
+partdown 3
+part "Cam contası" {
+  material "EPDM" (density: 1200 kg/m3)
+  color "#4b4f55"
+  bought
+  sketch plan on xy { outline = circle(d: 210 mm) - circle(d: 180 mm) }
+  seal = extrude(plan, 2 mm)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
