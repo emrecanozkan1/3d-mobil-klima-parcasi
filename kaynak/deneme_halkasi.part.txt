@@ -1,0 +1,25 @@
+partdown 3
+part "Deneme halkası" {
+  material "PLA"
+  color "#d98a4b"
+  made by print(walls: 3, infill: 20, supports: true)
+  use adapter = part("klima_adaptoru.part")
+  let ro = adapter.tube_d / 2
+  let low = -adapter.lug_z - adapter.lug_t
+
+  // why: a cheap first print that tries only the channel fit, with the adapter's own sizes
+  sketch ring_plan on xy(low) { outline = circle(r: ro) - circle(r: ro - 3 mm) }
+  ring = extrude(ring_plan, adapter.foam + 3 mm - low)
+  // Rests on the rim, like the real flange
+  sketch flange_plan on xy(adapter.foam) {
+    outline = circle(d: adapter.flange_d) - circle(r: ro - 3 mm) - spin(circle(d: 9 mm, center: [adapter.flange_d / 2 + 0.5 mm, 0]), count: 2)
+  }
+  flange = extrude(flange_plan, 3 mm)
+  sketch lug_plan on xy(-adapter.lug_z) {
+    band = circle(d: adapter.lug_d) - circle(r: ro - 1 mm)
+    wedge = polygon([[0, 0], [100 mm, -100 mm * tan(adapter.lug_arc / 2)], [100 mm, 100 mm * tan(adapter.lug_arc / 2)]])
+    outline = spin(band & wedge, count: 2)
+  }
+  lugs = extrude(lug_plan, adapter.lug_t, down: true)
+  frame print_bed = place(ring.top, at: [0, 0])
+}

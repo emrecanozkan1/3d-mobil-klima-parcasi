@@ -1,9 +1,9 @@
 partdown 3
 assembly "Mobil klima hortum aparatları" {
   use unit = part("klima_agzi.part")
+  use channels = part("kanallar.part")
   use adapter = part("klima_adaptoru.part")
   use foam = part("sunger_bant.part")
-  use clamp = part("kelepce.part")
   use room = part("oda_flansi.part")
   use seals = part("conta.part", copies: 2)
   use glass = part("cam.part")
@@ -14,8 +14,6 @@ assembly "Mobil klima hortum aparatları" {
   param gap = 380 mm in 250..600 mm "Gösterim aralığı"
 
   frame unit_rim = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  frame adapter_foot = place(origin: [2 mm - adapter.grip, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  frame clamp_foot = place(origin: [6 mm - adapter.grip, 0, 0], z: [1, 0, 0], x: [0, 0, -1])
   frame room_face = place(origin: [gap, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
   frame seal_a = place(origin: [gap, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
   frame glass_face = place(origin: [gap + 2 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
@@ -23,9 +21,13 @@ assembly "Mobil klima hortum aparatları" {
   frame grille_face = place(origin: [gap + 4 mm + glass.glass_t + grille.flange_t, 0, 0], z: [-1, 0, 0], x: [0, 0, 1])
 
   joint unit_place = fixed(unit_rim, unit.rim, same_way: true)
-  joint adapter_place = fixed(adapter_foot, adapter.foot, same_way: true)
-  joint foam_place = fixed(adapter_foot, foam.foot, same_way: true)
-  joint clamp_place = fixed(clamp_foot, clamp.foot, same_way: true)
+  joint channels_place = fixed(unit_rim, channels.rim, same_way: true)
+  // Push in with the lugs in the gaps, then turn clockwise: the lugs run into the channels
+  joint lock = cylindrical(unit.bore, adapter.axis_frame, limit: -95..0 deg, limit_z: 0..60 mm, at: -90 deg, same_way: true)
+  joint foam_place = fixed(adapter.axis_frame, foam.foot, same_way: true)
+  pose outside = [lock: 0 deg, lock.z: 60 mm]
+  pose pushed_in = [lock: 0 deg, lock.z: 0 mm]
+  pose locked = [lock: -90 deg, lock.z: 0 mm]
   joint room_place = fixed(room_face, room.glass_face, same_way: true)
   joint seal_a_place = fixed(seal_a, seals[0].face, same_way: true)
   joint glass_place = fixed(glass_face, glass.room_face, same_way: true)

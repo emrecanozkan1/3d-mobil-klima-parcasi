@@ -1,16 +1,17 @@
 partdown 3
 part "Klima ağzı (temsili)" {
   material "ABS"
-  color "#dcdcd8"
+  color "#c9d3da"
   bought
-  // rough: sizes come from photos; the ribs and latches are left out
+  // rough: every size is read from photos, to about 1 or 2 mm; the outer latches are left out
   sketch panel_plan on xy(-36 mm) { outline = rect(250 mm, 290 mm, center: [25 mm, 10 mm], corner: 24 mm) - circle(d: 143 mm) }
   panel = extrude(panel_plan, 10 mm)
   sketch collar_plan on xz {
-    ring_base = rect(13 mm, 10 mm, center: [78 mm, -31 mm])
     outline = polygon([[71.5 mm, -36 mm], [84 mm, -36 mm], [84 mm, -26 mm], [76.5 mm, -26 mm], [76.5 mm, 0], [74 mm, 0], [74 mm, -28 mm], [71.5 mm, -28 mm]])
   }
   collar = revolve(collar_plan, axis: y)
   panel_soft = fillet(edges(near: [25 mm, -135 mm, -26 mm]), 4 mm)
+
   frame rim = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame bore = place(origin: [0, 0, 0], z: [0, 0, 1], x: [cos(60 deg), sin(60 deg), 0])
 }

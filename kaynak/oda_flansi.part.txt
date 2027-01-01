@@ -5,10 +5,10 @@ part "Cam iç flanşı" {
   made by print(walls: 4, infill: 40)
   or made by print(process: "SLS"), material "PA12"
 
-  // rough: the hose has not been measured; 150 is the nominal size
-  param hose_d = 150 mm in 120..156 mm "Hortum iç çapı (en büyük)"
-  param taper = 8 mm in 4..12 mm "Hortum konikliği"
-  param spigot = 50 mm in 40..70 mm "Hortum geçme boyu"
+  // rough: the hose measured about 130 inside from a coin in a photo, give or take 10
+  param hose_d = 144 mm in 130..156 mm "Hortum konisi, kalın uç"
+  param taper = 20 mm in 4..24 mm "Hortum konikliği"
+  param spigot = 60 mm in 40..70 mm "Hortum geçme boyu"
   param wall = 3 mm in 2.4..4 mm "Et kalınlığı"
   param flange_d = 215 mm in 200..240 mm "Flanş çapı"
   param flange_t = 7 mm in 5..10 mm "Flanş kalınlığı"
